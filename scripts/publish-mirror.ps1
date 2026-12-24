@@ -1,6 +1,6 @@
 <#
 .SYNOPSIS
-Copies a GitHub release of VODKA to the git.gtahub.st mirror (Forgejo), which the launcher's updater uses when GitHub is down.
+Copies a GitHub release of Vodka Lite to the git.gtahub.st mirror (Forgejo), which the launcher's updater uses when GitHub is down.
 
 .DESCRIPTION
 Pushes main and all tags to https://git.gtahub.st/skuza/vodka, creates the release for -Tag with the

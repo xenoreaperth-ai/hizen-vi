@@ -53,7 +53,7 @@ def run(binary, cwd, env, ready):
                 # GTK window alone does not prove the frontend initialized.
                 if not ready and (Path(env["HOME"]) / "ui-check").exists():
                     info = subprocess.check_output(["xwininfo", "-root", "-tree"], text=True)
-                    found = re.findall(r'^\s*(0x[0-9a-f]+) "VODKA":', info, re.M)
+                    found = re.findall(r'^\s*(0x[0-9a-f]+) "Vodka Lite":', info, re.M)
                     for window in found:
                         prop = subprocess.check_output(["xprop", "-id", window, "_NET_WM_PID"], text=True)
                         if prop.strip().endswith(f"= {child.pid}"):
@@ -157,5 +157,5 @@ if __name__ == "__main__":
     parser.add_argument("commit")
     parser.add_argument("build_id")
     parser.add_argument("sha256")
-    with tempfile.TemporaryDirectory(prefix="VODKA smoke ") as temporary:
+    with tempfile.TemporaryDirectory(prefix="Vodka Lite smoke ") as temporary:
         smoke(parser.parse_args(), Path(temporary))

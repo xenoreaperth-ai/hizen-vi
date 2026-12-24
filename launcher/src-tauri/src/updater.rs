@@ -21,7 +21,12 @@ mod history;
 mod install;
 pub use history::previous_releases;
 
-pub const REPO: &str = "skuza-oss/vodka";
+pub const REPO: &str = "xenoreaperth-ai/vodka-lite";
+
+/// Vodka Lite publishes releases on GitHub only. The upstream VODKA mirror on
+/// git.gtahub.st serves upstream builds, so it must never be used as a
+/// fallback for this fork. Set to true only after publishing your own mirror.
+pub(crate) const MIRROR_ENABLED: bool = false;
 
 /// Read the release stamp without executing the configured runtime.
 pub(crate) fn installed_build_id(path: &Path) -> Option<String> {
@@ -58,7 +63,7 @@ impl Source {
 
     fn api(self) -> &'static str {
         match self {
-            Source::GitHub => "https://api.github.com/repos/skuza-oss/vodka/releases",
+            Source::GitHub => "https://api.github.com/repos/xenoreaperth-ai/vodka-lite/releases",
             Source::Mirror => "https://git.gtahub.st/api/v1/repos/skuza/vodka/releases",
         }
     }
@@ -366,6 +371,7 @@ fn append_suffix(path: &Path, suffix: &str) -> PathBuf {
 pub fn check() -> Result<UpdateInfo> {
     match check_source(Source::GitHub) {
         Ok(info) => Ok(info),
+        Err(github) if !MIRROR_ENABLED => Err(github.context("Could not check for updates on GitHub")),
         Err(github) => check_source(Source::Mirror).map_err(|mirror| {
             anyhow!("Could not check for updates. GitHub: {github:#}. git.gtahub.st: {mirror:#}")
         }),
@@ -465,7 +471,7 @@ fn download_verified_zip(
     emit_progress(
         app,
         "downloading",
-        format!("Downloading VODKA v{}…", info.latest_version),
+        format!("Downloading Vodka Lite v{}…", info.latest_version),
         0,
         info.asset_size,
     );
@@ -508,7 +514,7 @@ fn download_verified_zip(
             emit_progress(
                 app,
                 "downloading",
-                format!("Downloading VODKA v{}…", info.latest_version),
+                format!("Downloading Vodka Lite v{}…", info.latest_version),
                 downloaded,
                 total,
             );
@@ -572,7 +578,7 @@ fn update_shader_name(name: &str) -> bool {
         )
 }
 
-/// Relative path allowed to be extracted from a VODKA release archive.
+/// Relative path allowed to be extracted from a Vodka Lite release archive.
 /// Never touches `data/`, `cache/`, runtime DLL folders, `launcher-config.json`, or game files.
 fn allowed_release_entry(raw: &str) -> Option<PathBuf> {
     let normalized = raw.replace('\\', "/");
@@ -770,7 +776,7 @@ impl CloseGate {
 
     fn begin_install(&self) -> Result<std::sync::MutexGuard<'_, bool>> {
         let closing = self.0.try_lock().map_err(|_| anyhow!("Another update is in progress"))?;
-        ensure!(!*closing, "VODKA is closing");
+        ensure!(!*closing, "Vodka Lite is closing");
         Ok(closing)
     }
 }
@@ -809,14 +815,14 @@ impl UpdateTarget<'_> {
                     self.selected.file_name().is_some_and(|name| {
                         name.eq_ignore_ascii_case("vodka.exe") || name.eq_ignore_ascii_case("larp.exe")
                     }),
-                    "Select the VODKA executable (vodka.exe)"
+                    "Select the Vodka Lite executable (vodka.exe)"
                 );
                 crate::config::validate_path("larpExe", self.selected)?;
                 self.selected
             };
             exe.parent()
                 .filter(|dir| dir.is_absolute() && dir.is_dir())
-                .context("Could not determine VODKA install directory")?
+                .context("Could not determine Vodka Lite install directory")?
                 .to_owned()
         };
         Ok(dir.canonicalize()?)
@@ -832,7 +838,7 @@ impl UpdateTarget<'_> {
         // A junction may now resolve to a different, equally valid install.
         ensure!(
             self.root()? == original_root,
-            "Could not determine VODKA install directory"
+            "Could not determine Vodka Lite install directory"
         );
         // A different user's portable launcher can share either directory.
         // Hold both locks through replacement, restart and any rollback.
@@ -857,7 +863,7 @@ fn download_with_fallback<T>(
         Ok(package) => Ok((info, package)),
         // GitHub answered the check but the download failed: take the same
         // version from the mirror, verified against the mirror's checksums.
-        Err(github) if info.source == Source::GitHub.name() => {
+        Err(github) if MIRROR_ENABLED && info.source == Source::GitHub.name() => {
             let mirror = history::release(Source::Mirror, Some(&format!("v{}", info.latest_version))).map_err(|e| {
                 anyhow!("Download from GitHub failed ({github:#}); the mirror could not be reached either ({e:#})")
             })?;
@@ -898,7 +904,7 @@ pub fn install_and_restart(app: &AppHandle, base: &Path, core_exe: &Path, versio
         None => check()?,
     };
     if version.is_none() && !info.update_available {
-        bail!("VODKA v{} is already up to date", info.current_version);
+        bail!("Vodka Lite v{} is already up to date", info.current_version);
     }
 
     let current_exe = std::env::current_exe().context("Locating current launcher executable")?;
@@ -923,7 +929,7 @@ pub fn install_and_restart(app: &AppHandle, base: &Path, core_exe: &Path, versio
     emit_progress(
         app,
         "installing",
-        format!("Installing VODKA v{}…", info.latest_version),
+        format!("Installing Vodka Lite v{}…", info.latest_version),
         0,
         None,
     );
@@ -933,7 +939,7 @@ pub fn install_and_restart(app: &AppHandle, base: &Path, core_exe: &Path, versio
         emit_progress(
             app,
             "restarting",
-            format!("Installed v{} - restarting VODKA...", info.latest_version),
+            format!("Installed v{} - restarting Vodka Lite...", info.latest_version),
             0,
             None,
         );
@@ -970,7 +976,7 @@ mod tests {
             if attempts.len() == 1 {
                 return Err(std::io::Error::from(std::io::ErrorKind::TimedOut).into());
             }
-            let base = "https://github.com/skuza-oss/vodka/releases/download/v0.7.7";
+            let base = "https://github.com/xenoreaperth-ai/vodka-lite/releases/download/v0.7.7";
             assert_eq!(info.asset_url, Some(format!("{base}/{ASSET_NAME}")));
             assert_eq!(info.checksums_url, Some(format!("{base}/{CHECKSUMS_NAME}")));
             assert!(allowed_update_url(info.asset_url.as_deref().unwrap()));
@@ -981,7 +987,7 @@ mod tests {
         .unwrap();
         assert_eq!(attempts, ["git.gtahub.st", "GitHub"]);
         assert_eq!(info.source, "GitHub");
-        assert_eq!(info.release_url, "https://github.com/skuza-oss/vodka/releases/tag/v0.7.7");
+        assert_eq!(info.release_url, "https://github.com/xenoreaperth-ai/vodka-lite/releases/tag/v0.7.7");
         assert_eq!(info.latest_version, "0.7.7");
         assert_eq!(info.notes, "notes");
     }
@@ -1721,7 +1727,7 @@ mod tests {
     #[test]
     fn allowed_github_hosts_rejects_untrusted_urls() {
         assert!(allowed_update_url(
-            "https://github.com/skuza-oss/vodka/releases/download/v0.2.0/vodka-win64.zip"
+            "https://github.com/xenoreaperth-ai/vodka-lite/releases/download/v0.2.0/vodka-win64.zip"
         ));
         assert!(allowed_update_url(
             "https://objects.githubusercontent.com/abc/vodka-win64.zip"
@@ -1798,7 +1804,7 @@ mod tests {
         for target in [
             "https://lucia.st/git/skuza/vodka/v0.7.6/14986/SHA256SUMS.txt",
             "https://lucia.st/git/skuza/vodka/v0.7.7/16105/vodka-win64.zip",
-            "https://github.com/skuza-oss/vodka/releases/download/v0.7.7/SHA256SUMS.txt",
+            "https://github.com/xenoreaperth-ai/vodka-lite/releases/download/v0.7.7/SHA256SUMS.txt",
         ] {
             assert!(!allowed_redirect(&previous, &url(target)), "{target}");
         }
@@ -1809,7 +1815,7 @@ mod tests {
         let attachment = url("https://lucia.st/git/skuza/vodka/v0.7.7/16108/SHA256SUMS.txt");
         for original in [
             "https://git.gtahub.st/api/v1/repos/skuza/vodka/releases/latest",
-            "https://github.com/skuza-oss/vodka/releases/download/v0.7.7/SHA256SUMS.txt",
+            "https://github.com/xenoreaperth-ai/vodka-lite/releases/download/v0.7.7/SHA256SUMS.txt",
         ] {
             assert!(!allowed_redirect(&[url(original)], &attachment));
         }
@@ -1821,7 +1827,7 @@ mod tests {
     #[test]
     fn github_redirects_check_each_hop_and_stop_at_ten() {
         let github =
-            url("https://github.com/skuza-oss/vodka/releases/download/v0.7.7/vodka-win64.zip");
+            url("https://github.com/xenoreaperth-ai/vodka-lite/releases/download/v0.7.7/vodka-win64.zip");
         let cdn = url("https://release-assets.githubusercontent.com/asset?sig=test");
         assert!(allowed_redirect(std::slice::from_ref(&github), &cdn));
         assert!(allowed_redirect(&vec![github.clone(); 10], &cdn));
