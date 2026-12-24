@@ -62,8 +62,8 @@ export async function setWindowPreference(input: HTMLInputElement, value = input
 
 function shortcutMessage(result: CreateShortcutResult | RemoveShortcutResult): string {
   switch (result) {
-    case 'created': return t('Shortcut "Vodka Lite" created on the desktop')
-    case 'updated': return t('Shortcut "Vodka Lite" updated on the desktop')
+    case 'created': return t('Shortcut "HIzen.vi" created on the desktop')
+    case 'updated': return t('Shortcut "HIzen.vi" updated on the desktop')
     case 'removed': return t('Desktop shortcut removed')
     case 'absent': return t('No quick-play shortcut found')
   }

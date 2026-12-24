@@ -1,5 +1,5 @@
 ---
-name: vodka-council
+name: hizenvi-council
 description: "Run an explicitly requested VODKA council across independent model providers for a high-impact decision or contested change."
 ---
 

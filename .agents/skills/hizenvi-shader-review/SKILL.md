@@ -1,5 +1,5 @@
 ---
-name: vodka-shader-review
+name: hizenvi-shader-review
 description: "Check VODKA shader translation, replacement and driver pipeline changes for rendering and cache regressions."
 ---
 

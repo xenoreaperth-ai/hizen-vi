@@ -1,5 +1,5 @@
 ---
-name: vodka-playtest
+name: hizenvi-playtest
 description: "Install or prepare a VODKA build for human testing, verify offline pipeline preparation and one local warm-up, and protect player data."
 ---
 

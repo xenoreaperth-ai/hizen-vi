@@ -9,7 +9,7 @@ use {
 };
 
 #[cfg(target_os = "linux")]
-pub(crate) const NAME: &str = "Vodka Lite.desktop";
+pub(crate) const NAME: &str = "HIzen.vi.desktop";
 #[cfg(target_os = "linux")]
 pub(crate) const ALTERNATE: Option<&str> = None;
 
@@ -43,7 +43,7 @@ fn desktop_entry(exe: &Path) -> Result<String> {
     }
     let dir = dir.replace('\\', r"\\").replace(' ', r"\s");
     Ok(format!(
-        "[Desktop Entry]\nType=Application\nName=Vodka Lite\nExec=\"{quoted}\" {ARG}\nPath={dir}\nTerminal=false\nX-VODKA-QuickPlay=true\n"
+        "[Desktop Entry]\nType=Application\nName=HIzen.vi\nExec=\"{quoted}\" {ARG}\nPath={dir}\nTerminal=false\nX-HIZENVI-QuickPlay=true\n"
     ))
 }
 
@@ -78,7 +78,7 @@ pub(crate) fn remove(
     let parent = path.parent().context("Missing desktop folder")?;
     let desktop = File::open(parent)?;
     let dir = tempfile::Builder::new()
-        .prefix(".vodka-")
+        .prefix(".hizenvi-")
         .permissions(fs::Permissions::from_mode(0o700))
         .tempdir_in(parent)?;
     let private = File::open(dir.path())?;
@@ -164,8 +164,8 @@ mod tests {
 
     #[test]
     fn escapes_desktop_fields_without_a_shell() {
-        let entry = desktop_entry(Path::new("/Games 100/$HOME/\"Vodka Lite\"")).unwrap();
-        assert!(entry.contains("Exec=\"/Games 100/\\\\$HOME/\\\\\"Vodka Lite\\\\\"\" --play\n"));
+        let entry = desktop_entry(Path::new("/Games 100/$HOME/\"HIzen.vi\"")).unwrap();
+        assert!(entry.contains("Exec=\"/Games 100/\\\\$HOME/\\\\\"HIzen.vi\\\\\"\" --play\n"));
         assert!(entry.contains("Path=/Games\\s100/$HOME\n"));
         assert!(
             desktop_entry(Path::new("/Games 100%/launcher"))

@@ -1,5 +1,5 @@
 ---
-name: vodka-upstream
+name: hizenvi-upstream
 description: "Evaluate or selectively port a VODKA, LarpCity, vodka-rdna or Tequila change into the current checkout."
 ---
 

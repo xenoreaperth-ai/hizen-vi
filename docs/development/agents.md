@@ -9,12 +9,12 @@ Read the relevant SKILL.md in [.agents/skills](../../.agents/skills) if your cli
 | Request | Skill |
 | --- | --- |
 | Resume or inherit work | `catch-up` summarizes, `modernize` checks relevance, `takeover` continues the original goal with author credit |
-| Handle a report or fork | `contribution-triage` checks eligibility, `vodka-investigate` traces a report, `vodka-upstream` compares source revisions |
-| Verify behavior | `verify-fix`, `vodka-shader-review`, `vodka-benchmark` |
-| Get an independent opinion | `sol-loop` for one bounded review, `council` routes to `vodka-council` for an explicitly requested panel |
+| Handle a report or fork | `contribution-triage` checks eligibility, `hizenvi-investigate` traces a report, `hizenvi-upstream` compares source revisions |
+| Verify behavior | `verify-fix`, `hizenvi-shader-review`, `hizenvi-benchmark` |
+| Get an independent opinion | `sol-loop` for one bounded review, `council` routes to `hizenvi-council` for an explicitly requested panel |
 | Prepare and follow a PR | `file-pr`, `leaving-pr-comments`, `babysit-pr` |
 | Deliver a change | `full-stop` leaves the merge to a human. `full-send` also handles a specifically authorized merge. |
-| Prepare a release or test | `vodka-release`, `vodka-playtest`, `vodka-cleanup` |
+| Prepare a release or test | `hizenvi-release`, `hizenvi-playtest`, `hizenvi-cleanup` |
 
 A workflow name never grants permission to publish, merge, overwrite or contact others. A coordinator records the target checkout and result, splits independent tasks, and gives workers ownership boundaries, forbidden side effects and an acceptance check. Keep the reviewed snapshot stable and give one person or agent control of hardware. Integrate the result against the original goal. Keep disagreements with evidence in the handoff.
 
@@ -38,9 +38,9 @@ The disclosure checker and size and limits helpers are exercised only by [offlin
 
 Connect a trusted task host's terminal callback to node scripts/outcomes.mjs
 --terminal on stdin, or import finishOperation from that module. Send one JSON
-object per completed operation. Keep VODKA_OUTCOMES_PATH on private F: storage.
-Supply actor.model and actor.harness from execution metadata or set VODKA_MODEL
-and VODKA_HARNESS. Use a stable opaque operationKey, the original full subject
+object per completed operation. Keep HIZENVI_OUTCOMES_PATH on private F: storage.
+Supply actor.model and actor.harness from execution metadata or set HIZENVI_MODEL
+and HIZENVI_HARNESS. Use a stable opaque operationKey, the original full subject
 revision even for a later revert, and the SHA-256 of the private evidence.
 Never send prompts, reports, reviewer names or credentials.
 

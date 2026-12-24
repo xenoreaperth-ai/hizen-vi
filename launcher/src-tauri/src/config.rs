@@ -36,7 +36,7 @@ pub struct Paths {
     pub cache_dir: PathBuf,
     pub bindings: PathBuf,
     pub shader_replace: PathBuf,
-    /// Extra mods folder (`LARP_MODS_DIR`), searched before `mods` beside vodka.exe.
+    /// Extra mods folder (`LARP_MODS_DIR`), searched before `mods` beside hizenvi.exe.
     pub mods_dir: PathBuf,
 }
 
@@ -483,7 +483,7 @@ pub fn writable_dir(path: &Path) -> Result<PathBuf> {
     ensure!(resolved.is_dir(), "{} is a file", parent.display());
     ensure!(
         !is_in_source_tree(&resolved),
-        "Choose a folder outside the Vodka Lite source tree"
+        "Choose a folder outside the HIzen.vi source tree"
     );
     Ok(path)
 }
@@ -507,15 +507,15 @@ pub fn validate_runner_target(path: &Path) -> Result<()> {
 
 fn check_runner_names(path: &Path, resolved: Option<&Path>) -> Result<()> {
     const LAUNCHER: &str =
-        "That is the launcher itself. Check the Vodka Lite core in Settings → Launcher → Folders.";
+        "That is the launcher itself. Check the HIzen.vi core in Settings → Launcher → Folders.";
     for candidate in std::iter::once(path).chain(resolved) {
         if let Some(name) = candidate.file_name() {
             ensure!(
                 !name.eq_ignore_ascii_case(GAME_EXE),
-                "Check the Vodka Lite core in Settings → Launcher → Folders."
+                "Check the HIzen.vi core in Settings → Launcher → Folders."
             );
             ensure!(
-                !name.eq_ignore_ascii_case("vodka-launcher.exe")
+                !name.eq_ignore_ascii_case("hizenvi-launcher.exe")
                     && !name.eq_ignore_ascii_case("larp-launcher.exe"),
                 LAUNCHER
             );
@@ -543,7 +543,7 @@ pub fn validate_path(key: &str, path: &Path) -> Result<()> {
                     && path
                         .extension()
                         .is_some_and(|ext| ext.eq_ignore_ascii_case("exe")),
-                "Check the Vodka Lite core in Settings → Launcher → Folders."
+                "Check the HIzen.vi core in Settings → Launcher → Folders."
             );
             validate_runner_target(path)?;
         }
@@ -583,7 +583,7 @@ pub fn validate_path(key: &str, path: &Path) -> Result<()> {
 
 #[cfg(any(windows,test))]
 pub fn migrate_core_exe(paths: &mut Paths, beside: Option<&Path>) -> bool {
-    migrate_core_for_build(paths, beside, env!("VODKA_BUILD_ID"))
+    migrate_core_for_build(paths, beside, env!("HIZENVI_BUILD_ID"))
 }
 
 #[cfg(any(windows,test))]
@@ -602,7 +602,7 @@ fn migrate_core_for_build(paths: &mut Paths, beside: Option<&Path>, build: &str)
     if is_legacy_name
         && let Some(parent) = paths.larp_exe.parent()
     {
-        let sibling = parent.join("vodka.exe");
+        let sibling = parent.join("hizenvi.exe");
         if replacement(&sibling) {
             paths.larp_exe = sibling;
             return true;
@@ -611,9 +611,9 @@ fn migrate_core_for_build(paths: &mut Paths, beside: Option<&Path>, build: &str)
     if (paths.larp_exe.as_os_str().is_empty() || !paths.larp_exe.is_file())
         && let Some(dir) = beside
     {
-        let beside_vodka = dir.join("vodka.exe");
-        if replacement(&beside_vodka) {
-            paths.larp_exe = beside_vodka;
+        let beside_hizenvi = dir.join("hizenvi.exe");
+        if replacement(&beside_hizenvi) {
+            paths.larp_exe = beside_hizenvi;
             return true;
         }
     }
@@ -640,12 +640,12 @@ mod tests {
     fn runner_check_uses_both_selected_and_resolved_names() {
         let alias = Path::new("custom-runner.exe");
         let game = Path::new(GAME_EXE);
-        let launcher = Path::new("VODKA-Launcher.exe");
+        let launcher = Path::new("HIZENVI-Launcher.exe");
         assert!(check_runner_names(alias, Some(game)).is_err());
         assert!(check_runner_names(game, Some(alias)).is_err());
         assert!(check_runner_names(alias, Some(launcher)).is_err());
         assert!(check_runner_names(launcher, None).is_err());
-        assert!(check_runner_names(alias, Some(Path::new("vodka.exe"))).is_ok());
+        assert!(check_runner_names(alias, Some(Path::new("hizenvi.exe"))).is_ok());
     }
 
     #[test]
@@ -808,35 +808,35 @@ mod tests {
     #[test]
     fn release_migration_never_persists_an_unverified_replacement() {
         let dir = tempfile::tempdir().unwrap();
-        let bundled = dir.path().join("vodka.exe");
+        let bundled = dir.path().join("hizenvi.exe");
         let current = "926b76cb0a93-20261215054955";
         for name in ["missing.exe", "larp.exe"] {
             let original = dir.path().join(name);
             let mut paths = Paths { larp_exe: original.clone(), ..Paths::default() };
-            for bytes in ["unstamped", "MZ\0VODKA-BUILD-ID:88d765f72692-20261211220843;"] {
+            for bytes in ["unstamped", "MZ\0HIZENVI-BUILD-ID:88d765f72692-20261211220843;"] {
                 fs::write(&bundled, bytes).unwrap();
                 assert!(!migrate_core_for_build(&mut paths, Some(dir.path()), current));
                 assert_eq!(paths.larp_exe, original);
             }
-            fs::write(&bundled, format!("MZ\0VODKA-BUILD-ID:{current};")).unwrap();
+            fs::write(&bundled, format!("MZ\0HIZENVI-BUILD-ID:{current};")).unwrap();
             assert!(migrate_core_for_build(&mut paths, Some(dir.path()), current));
             assert_eq!(paths.larp_exe, bundled);
         }
     }
 
     #[test]
-    fn migrates_legacy_larp_exe_to_vodka_exe() {
+    fn migrates_legacy_larp_exe_to_hizenvi_exe() {
         let dir = tempfile::tempdir().unwrap();
         let legacy = dir.path().join("larp.exe");
-        let vodka = dir.path().join("vodka.exe");
+        let hizenvi = dir.path().join("hizenvi.exe");
         fs::write(&legacy, b"old").unwrap();
-        fs::write(&vodka, format!("MZ\0VODKA-BUILD-ID:{};", env!("VODKA_BUILD_ID"))).unwrap();
+        fs::write(&hizenvi, format!("MZ\0HIZENVI-BUILD-ID:{};", env!("HIZENVI_BUILD_ID"))).unwrap();
         let mut paths = Paths {
             larp_exe: legacy,
             ..Paths::default()
         };
         assert!(migrate_core_exe(&mut paths, None));
-        assert_eq!(paths.larp_exe, vodka);
+        assert_eq!(paths.larp_exe, hizenvi);
     }
 
     #[test]

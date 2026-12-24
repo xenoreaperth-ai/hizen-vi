@@ -1,20 +1,24 @@
 # Notice
 
-Vodka Lite
+HIzen.vi
 Copyright (C) 2026 xeno.reaper
 
-Vodka Lite is a modified version of VODKA v0.8.1 by skuza
+HIzen.vi is a modified version of VODKA v0.8.1 by skuza
 (https://github.com/skuza-oss/vodka), which is in turn derived from larp and
 other projects credited in README.md under "License and credits". All
 original copyright notices are retained.
 
 Modifications made by xeno.reaper (December 2026):
 
-- Renamed the user-facing product name from "VODKA" to "Vodka Lite".
+- Renamed the product from "VODKA" to "HIzen.vi", including the launcher UI,
+  13 locales, overlay, diagnostics, installer and documentation.
+- Renamed program files and internal identifiers from vodka to hizenvi
+  (hizenvi.exe, hizenvi-launcher.exe, hizenvi-win64.zip, HIZENVI_* variables
+  and the HIZENVI-BUILD-ID release stamp).
 - Changed the update source, release links and issue links to
-  https://github.com/xenoreaperth-ai/vodka-lite and disabled the upstream
+  https://github.com/xenoreaperth-ai/hizen-vi and disabled the upstream
   git.gtahub.st update mirror.
-- Changed the launcher application identifier to app.xenoreaper.vodkalite and
+- Changed the launcher application identifier to app.xenoreaper.hizenvi and
   the installer publisher to xeno.reaper.
 - Removed the upstream community (Fluxer) and donation (Ko-fi) links.
 

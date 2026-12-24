@@ -29,10 +29,10 @@ export const pathFields: PathFieldMeta[] = [
   },
   {
     key: 'larpExe',
-    label: 'Vodka Lite core',
-    shortLabel: 'Vodka Lite core',
+    label: 'HIzen.vi core',
+    shortLabel: 'HIzen.vi core',
     ext: 'exe',
-    help: 'Path to the Vodka Lite core',
+    help: 'Path to the HIzen.vi core',
   },
   {
     key: 'dataDir',

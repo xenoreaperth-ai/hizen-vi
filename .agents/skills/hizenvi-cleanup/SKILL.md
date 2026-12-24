@@ -1,5 +1,5 @@
 ---
-name: vodka-cleanup
+name: hizenvi-cleanup
 description: "Reclaim disk space from completed VODKA builds and benchmark runs while preserving active work, evidence, caches and rollback."
 ---
 

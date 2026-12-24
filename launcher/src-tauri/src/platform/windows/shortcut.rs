@@ -31,9 +31,9 @@ use ::windows::{
 };
 use anyhow::{Context, Result, ensure};
 
-pub(crate) const NAME: &str = "Vodka Lite.lnk";
-pub(crate) const ALTERNATE: Option<&str> = Some("Vodka Lite (quick play).lnk");
-const PLAY: &str = "Play Vodka Lite";
+pub(crate) const NAME: &str = "HIzen.vi.lnk";
+pub(crate) const ALTERNATE: Option<&str> = Some("HIzen.vi (quick play).lnk");
+const PLAY: &str = "Play HIzen.vi";
 
 fn with_link<T>(action: impl FnOnce(&IShellLinkW, &IPersistFile) -> Result<T>) -> Result<T> {
     struct Apartment;
@@ -187,7 +187,7 @@ pub(crate) fn customize(path: &Path) -> Result<()> {
 #[test]
 fn shell_link_has_the_launcher_icon_and_working_directory() {
     let dir = tempfile::tempdir().unwrap();
-    let exe = dir.path().join("vodka-launcher.exe");
+    let exe = dir.path().join("hizenvi-launcher.exe");
     std::fs::write(&exe, b"fixture").unwrap();
     let path = dir.path().join(NAME);
     write(&path, &exe, Entry::QuickPlay).unwrap();

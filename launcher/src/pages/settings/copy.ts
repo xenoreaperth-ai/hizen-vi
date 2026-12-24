@@ -249,7 +249,7 @@ export const settingCopy: Record<string, SettingCopy> = {
   },
   version: { label: 'Version', description: 'Check for updates, or install an earlier version.' },
   gameDir: { label: 'Game', description: 'The folder with game_scarlett_master.exe.' },
-  larpExe: { label: 'Vodka Lite core' },
+  larpExe: { label: 'HIzen.vi core' },
   dataDir: { label: 'Saves and settings' },
   cacheDir: { label: 'Shader cache', description: 'Compiled shaders. Keep it on a fast SSD.' },
   bindings: {
@@ -291,7 +291,7 @@ export const settingCopy: Record<string, SettingCopy> = {
   prepareMode: {
     label: 'Shader preparation',
     description:
-      'How many shaders Vodka Lite compiles before the game starts. Full prevents the most stutter. Fast starts sooner but stutters more.',
+      'How many shaders HIzen.vi compiles before the game starts. Full prevents the most stutter. Fast starts sooner but stutters more.',
   },
   lazyPipelines: {
     label: 'Compile shaders on demand',
@@ -346,6 +346,6 @@ export const settingCopy: Record<string, SettingCopy> = {
   driverProfile: {
     label: 'NVIDIA driver profile',
     description:
-      'Writes Vodka Lite’s recommended shader settings to the NVIDIA driver. Windows asks for administrator approval.',
+      'Writes HIzen.vi’s recommended shader settings to the NVIDIA driver. Windows asks for administrator approval.',
   },
 }

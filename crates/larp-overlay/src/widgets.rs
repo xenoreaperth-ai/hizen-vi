@@ -18,7 +18,7 @@ fn centered(canvas: &mut Canvas, rect: Rect, label: &str, style: TextStyle, colo
     canvas.text(Point::new(x, y), &label, style, colour);
 }
 
-/// The Vodka Lite mark, a rounded square `size` wide.
+/// The HIzen.vi mark, a rounded square `size` wide.
 pub fn logo(canvas: &mut Canvas, theme: &Theme, at: Point, size: f32) {
     // Keep the two closed paths in the original SVG's coordinates.
     enum Edge {

@@ -1,5 +1,5 @@
 ---
-name: vodka-investigate
+name: hizenvi-investigate
 description: "Investigate a specific VODKA report, crash or regression using logs and a falsifiable reproduction."
 ---
 
