@@ -1,0 +1,57 @@
+name: Release
+
+on:
+  push:
+    tags:
+      - 'v*'
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: 'Release tag (for example v0.8.1)'
+        required: true
+        default: 'v0.8.1'
+
+permissions:
+  contents: write
+
+concurrency:
+  group: release-${{ github.event.inputs.tag || github.ref_name }}
+  cancel-in-progress: false
+
+jobs:
+  windows:
+    runs-on: windows-2025
+    timeout-minutes: 180
+    defaults:
+      run:
+        shell: powershell
+    env:
+      TAG: ${{ github.event.inputs.tag || github.ref_name }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - name: Install pnpm
+        run: npm install --global pnpm@11.21.0
+      - name: Install NSIS
+        run: choco install nsis --no-progress -y
+      - name: Build HIzen.vi release
+        run: .\scripts\build-release.ps1
+      - name: List packages
+        run: Get-ChildItem dist -File | Format-Table Name, Length
+      - name: Publish GitHub release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          $files = Get-ChildItem dist -File | Where-Object { $_.Name -match '\.(zip|exe|txt|tar\.gz)$' } | ForEach-Object { $_.FullName }
+          gh release view $env:TAG -R $env:GITHUB_REPOSITORY *> $null
+          if ($LASTEXITCODE -ne 0) {
+            gh release create $env:TAG -R $env:GITHUB_REPOSITORY --title "HIzen.vi $env:TAG" --notes "HIzen.vi $env:TAG by xeno.reaper. Based on VODKA v0.8.1 by skuza (GPL-3.0-or-later). Download HIzen.vi-Setup.exe (installer) or hizenvi-win64.zip (portable) and check SHA256SUMS.txt." --target $env:GITHUB_SHA
+            if ($LASTEXITCODE -ne 0) { throw 'gh release create failed' }
+          }
+          gh release upload $env:TAG -R $env:GITHUB_REPOSITORY @files --clobber
+          if ($LASTEXITCODE -ne 0) { throw 'gh release upload failed' }
